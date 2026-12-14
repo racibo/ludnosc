@@ -112,13 +112,13 @@
               <div class="fact-divider"></div><div class="selected-summary"><span class="summary-dot"></span><div><strong id="summaryTitle">Nie wybrano miast</strong><small id="summaryText">Zaznacz miasta w panelu po lewej, aby rozpocząć analizę.</small></div></div>
             </article>
           </div>
-          <article class="panel-card chart-card" style="margin-top:18px"><div class="card-heading"><div><h3>Porównanie w skali logarytmicznej</h3><p>Ten sam zestaw miast i rok co na wykresie powyżej. Skala logarytmiczna ułatwia porównanie małych i dużych miejscowości.</p></div><span class="card-tag">LOG</span></div><div id="overviewLogChart" class="chart"></div></article>
+          
         </section>
 
         <section id="panel-compare" class="tab-panel">
           <div class="section-head"><div><div class="eyebrow dark">ANALIZA W CZASIE</div><h2>Wykres</h2><p>Prześledź historyczne zmiany liczby mieszkańców. Daty przybliżone oznaczono znakiem ~.</p></div></div>
           <article class="panel-card">
-            <div class="filter-row"><div class="year-picker"><label for="compareFrom">Od roku</label><select id="compareFrom" class="control compact"></select></div><div class="year-picker"><label for="compareTo">Do roku</label><select id="compareTo" class="control compact"></select></div><span class="filter-hint" id="compareSelectionHint">Wybierz miasta z listy po lewej</span></div>
+            <div class="filter-row"><div class="year-picker"><label for="compareFrom">Od roku</label><select id="compareFrom" class="control compact"></select></div><div class="year-picker"><label for="compareTo">Do roku</label><select id="compareTo" class="control compact"></select></div><label class="filter-hint" for="compareLogScale" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="compareLogScale" type="checkbox"> Skala logarytmiczna</label><span class="filter-hint" id="compareSelectionHint">Wybierz miasta z listy po lewej</span></div>
             <div id="compareChart" class="chart chart-tall"></div>
             <div class="chart-footer"><span>Źródło: historyczny arkusz danych</span><button id="downloadCompare" class="secondary-button" type="button">↓ Pobierz CSV</button></div>
           </article>
