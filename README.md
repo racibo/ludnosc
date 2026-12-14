@@ -28,17 +28,21 @@ streamlit run app.py
 
 Aplikacja pobiera dane bezpośrednio z publicznego arkusza Google Sheets. Identyfikator arkusza i nazwy zakładek są ustawione w `app.py`. Nie są wymagane klucze API.
 
-## Wdrożenie
+## Wdrożenie na Render
 
-### Streamlit Community Cloud
+W repozytorium znajduje się `render.yaml` oraz `Dockerfile`, więc konfiguracja usługi jest opisana jako Blueprint.
 
-1. Zaloguj się do Streamlit Community Cloud.
-2. Wybierz repozytorium `racibo/ludnosc`, gałąź `main` i plik `app.py`.
-3. Wdróż aplikację. Platforma nada jej adres w domenie `*.streamlit.app`.
+1. Zaloguj się do [Render](https://render.com/) i połącz konto GitHub.
+2. Wybierz **New → Blueprint** i wskaż repozytorium `racibo/ludnosc`.
+3. Render odczyta `render.yaml` i utworzy usługę `ludnosc`.
+4. Po pierwszym wdrożeniu otwórz ustawienia usługi → **Custom Domains** i dodaj `ludnosc.racibo.pl`.
+5. Render pokaże wymagany rekord DNS. Dodaj dokładnie wskazany rekord w panelu autorytatywnego DNS domeny, a potem poczekaj na weryfikację i certyfikat HTTPS.
 
-### Własna domena `ludnosc.racibo.pl`
+Blueprint używa bezpłatnego planu Render. Darmowa usługa może usypiać się po okresie bezczynności; pierwsze otwarcie po uśpieniu może więc potrwać dłużej. Jeśli zależy Ci na stałej gotowości, zmień plan na płatny w ustawieniach usługi.
 
-Streamlit Community Cloud nie zapewnia bezpośredniego przypisania własnej domeny. Aby użyć `ludnosc.racibo.pl`, aplikację należy uruchomić na hostingu obsługującym długotrwały proces Pythona i własne domeny (np. Railway, Render lub VPS), a następnie skonfigurować rekord DNS oraz HTTPS zgodnie z instrukcją wybranego hostingu. Sam rekord DNS nie wystarczy, jeśli usługa hostingowa nie jest skonfigurowana do obsługi tej domeny.
+## Alternatywa: Streamlit Community Cloud
+
+Możesz również wdrożyć aplikację bezpośrednio z GitHuba w Streamlit Community Cloud, wybierając repozytorium `racibo/ludnosc`, gałąź `main` i plik `app.py`. Otrzymasz wtedy adres w domenie `*.streamlit.app`. Ta platforma nie przypisuje bezpośrednio własnej domeny `ludnosc.racibo.pl`.
 
 ## Źródło i interpretacja danych
 
