@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b50">
+  <meta name="description" content="Interaktywny atlas historycznej ludności miast Polski. Porównuj miasta, sprawdzaj rankingi i obserwuj zmiany na przestrzeni wieków.">
+  <title>Ludność miast Polski — atlas demograficzny</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Ludność miast Polski — strona główna">
+        <span class="brand-mark">L</span>
+        <span><strong>Ludność</strong><small>ATLAS DEMOGRAFICZNY</small></span>
+      </a>
+      <div class="side-section">
+        <div class="side-heading">ANALIZA</div>
+        <label class="field-label" for="groupSelect">Szybki wybór grupy</label>
+        <select id="groupSelect" class="control">
+          <option value="">— wybierz grupę —</option>
+          <option>Trójmiasto</option>
+          <option>Małe Trójmiasto</option>
+          <option>GOP (Górny Śląsk)</option>
+          <option>Aglomeracja Łódzka</option>
+          <option>Aglomeracja Warszawy</option>
+        </select>
+        <label class="field-label" for="citySearch">Wybierz miasta</label>
+        <input id="citySearch" class="control" type="search" placeholder="Szukaj miasta…" autocomplete="off">
+        <div id="cityList" class="city-list" aria-label="Lista miast"></div>
+        <div class="selection-footer">
+          <span id="selectedCount">0 wybranych</span>
+          <button id="clearSelection" class="text-button" type="button">Wyczyść</button>
+        </div>
+        <div id="selectedChips" class="chips"></div>
+        <label class="toggle-row" for="foreignToggle">
+          <span><strong>Miasta zagraniczne</strong><small>Uwzględnij w analizie</small></span>
+          <input id="foreignToggle" type="checkbox">
+          <i class="toggle-ui"></i>
+        </label>
+      </div>
+      <div class="sidebar-bottom">
+        <button id="refreshButton" class="refresh-button" type="button"><span>↻</span> Odśwież dane</button>
+        <div class="source-note"><span class="status-dot"></span><span id="dataStatus">Łączenie ze źródłem danych…</span></div>
+        <small class="side-foot">Dane historyczne · Google Sheets</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">BAZA DANYCH <span>/</span> <b>POLSKIE MIASTA</b></div>
+        <div class="topbar-right"><span class="live-dot"></span> Aktualizowane automatycznie</div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> HISTORIA ZAPISANA W LICZBACH</div>
+          <h1>Ludność miast<br><em>na przestrzeni wieków</em></h1>
+          <p>Odkrywaj rozwój miast, porównuj ich historię i sprawdzaj, jak zmieniała się mapa demograficzna Polski.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="hero-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hero-years">1900 <span>—</span> 2026</div>
+        </div>
+      </section>
+
+      <section id="loadingState" class="loading-state">
+        <div class="spinner"></div><div><strong>Wczytuję dane historyczne</strong><small>Łączę się z arkuszem źródłowym Google Sheets…</small></div>
+      </section>
+      <section id="errorState" class="error-state hidden">
+        <div class="error-icon">!</div><div><strong>Nie udało się pobrać danych</strong><p id="errorMessage">Sprawdź połączenie i spróbuj ponownie.</p><button id="retryButton" class="primary-button">Spróbuj ponownie</button></div>
+      </section>
+
+      <div id="dashboard" class="hidden">
+        <section class="metrics-grid">
+          <article class="metric-card"><div class="metric-top"><span>Miasta w zbiorze</span><span class="metric-icon">⌂</span></div><strong id="metricCities">—</strong><small>miasta objęte zestawieniem</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Pomiary historyczne</span><span class="metric-icon">▤</span></div><strong id="metricRecords">—</strong><small>zapisanych wartości</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Najnowszy rok danych</span><span class="metric-icon">◷</span></div><strong id="metricYear">—</strong><small id="metricYearNote">w arkuszu źródłowym</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Miasta zagraniczne</span><span class="metric-icon">◎</span></div><strong id="metricForeign">—</strong><small>opcjonalnie w analizie</small></article>
+        </section>
+
+        <nav class="tabs" aria-label="Sekcje analizy">
+          <button class="tab active" data-tab="overview">Przegląd</button>
+          <button class="tab" data-tab="compare">Porównanie miast</button>
+          <button class="tab" data-tab="movement">Zmiana pozycji</button>
+          <button class="tab" data-tab="ranking">Ranking</button>
+          <button class="tab" data-tab="map">Mapa</button>
+        </nav>
+
+        <section id="panel-overview" class="tab-panel active">
+          <div class="section-head">
+            <div><div class="eyebrow dark">SZYBKI OBRAZ DANYCH</div><h2>Demografia w skrócie</h2><p>Największe miasta i zakres informacji dostępnych w bazie.</p></div>
+            <div class="year-picker"><label for="overviewYear">Rok zestawienia</label><select id="overviewYear" class="control compact"></select></div>
+          </div>
+          <div class="overview-grid">
+            <article class="panel-card chart-card"><div class="card-heading"><div><h3>Największe miasta</h3><p>Do 12 miast z pomiarem dokładnie w wybranym roku</p></div><span class="card-tag">TOP 12</span></div><div id="overviewChart" class="chart"></div></article>
+            <article class="panel-card facts-card"><div class="card-heading"><div><h3>Zakres zbioru</h3><p>Co obejmują dane historyczne?</p></div></div>
+              <div class="fact-row"><span>Najstarszy rok</span><strong id="factOldest">—</strong></div>
+              <div class="fact-row"><span>Najnowszy rok</span><strong id="factNewest">—</strong></div>
+              <div class="fact-row"><span>Liczba różnych lat</span><strong id="factYears">—</strong></div>
+              <div class="fact-row"><span>Miasta z Polski</span><strong id="factPolish">—</strong></div>
+              <div class="fact-divider"></div><div class="selected-summary"><span class="summary-dot"></span><div><strong id="summaryTitle">Nie wybrano miast</strong><small id="summaryText">Zaznacz miasta w panelu po lewej, aby rozpocząć analizę.</small></div></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="panel-compare" class="tab-panel">
+          <div class="section-head"><div><div class="eyebrow dark">ANALIZA W CZASIE</div><h2>Porównanie miast</h2><p>Prześledź historyczne zmiany liczby mieszkańców. Daty przybliżone oznaczono znakiem ~.</p></div></div>
+          <article class="panel-card">
+            <div class="filter-row"><div class="year-picker"><label for="compareFrom">Od roku</label><select id="compareFrom" class="control compact"></select></div><div class="year-picker"><label for="compareTo">Do roku</label><select id="compareTo" class="control compact"></select></div><span class="filter-hint" id="compareSelectionHint">Wybierz miasta z listy po lewej</span></div>
+            <div id="compareChart" class="chart chart-tall"></div>
+            <div class="chart-footer"><span>Źródło: historyczny arkusz danych</span><button id="downloadCompare" class="secondary-button" type="button">↓ Pobierz CSV</button></div>
+          </article>
+        </section>
+
+        <section id="panel-movement" class="tab-panel">
+          <div class="section-head"><div><div class="eyebrow dark">POZYCJA W ZESTAWIENIU</div><h2>Zmiana pozycji miast</h2><p>Sprawdź, jak miasta przesuwały się w rankingu na tle całego zbioru.</p></div></div>
+          <article class="panel-card">
+            <div class="filter-row"><div class="year-picker"><label for="movementFrom">Od roku</label><select id="movementFrom" class="control compact"></select></div><div class="year-picker"><label for="movementTo">Do roku</label><select id="movementTo" class="control compact"></select></div><div class="year-picker"><label for="rankTolerance">Tolerancja pomiaru</label><select id="rankTolerance" class="control compact"><option value="0">0 lat</option><option value="5">5 lat</option><option value="10">10 lat</option><option value="15" selected>15 lat</option><option value="20">20 lat</option><option value="30">30 lat</option><option value="50">50 lat</option></select></div></div>
+            <div id="movementChart" class="chart chart-tall"></div>
+            <p class="chart-explainer">Niższa pozycja liczbowa oznacza wyższe miejsce w rankingu. Dla każdego miasta wybierany jest najbliższy dostępny pomiar.</p>
+          </article>
+        </section>
+
+        <section id="panel-ranking" class="tab-panel">
+          <div class="section-head"><div><div class="eyebrow dark">ZESTAWIENIE MIAST</div><h2>Ranking ludności</h2><p>Porównaj wielkość miast w wybranym roku lub najbliższym dostępnym pomiarze.</p></div></div>
+          <article class="panel-card">
+            <div class="filter-row"><div class="year-picker"><label for="rankingYear">Rok odniesienia</label><select id="rankingYear" class="control compact"></select></div><div class="year-picker"><label for="rankingTolerance">Tolerancja pomiaru</label><select id="rankingTolerance" class="control compact"><option value="0">Dokładnie ten rok</option><option value="5">± 5 lat</option><option value="10">± 10 lat</option><option value="15" selected>± 15 lat</option><option value="20">± 20 lat</option><option value="30">± 30 lat</option><option value="50">± 50 lat</option></select></div></div>
+            <div id="rankingChart" class="chart chart-tall"></div><div id="rankingTable" class="ranking-table"></div>
+          </article>
+        </section>
+
+        <section id="panel-map" class="tab-panel">
+          <div class="section-head"><div><div class="eyebrow dark">GEOGRAFIA DEMOGRAFII</div><h2>Miasta na mapie</h2><p>Rozmieszczenie wybranych miast. Wielkość punktu odpowiada liczbie mieszkańców.</p></div></div>
+          <article class="panel-card map-card"><div class="map-toolbar"><span id="mapCaption">Wybierz miasta w panelu bocznym</span><span class="map-legend"><i></i> większa populacja = większy punkt</span></div><div id="cityMap"></div><div id="mapNotice" class="map-notice"></div></article>
+        </section>
+      </div>
+
+      <footer class="page-footer"><span>© <span id="currentYear"></span> Ludność miast Polski</span><span>Projekt oparty na historycznych danych demograficznych</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
