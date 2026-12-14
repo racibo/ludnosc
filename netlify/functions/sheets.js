@@ -1,5 +1,6 @@
 const SHEET_ID = "1ODLdLJTUXReay6xfE_UTGO9XoP-iijXwMGa7tqtnm_E";
-const ALLOWED_SHEETS = new Set(["Liczby do aktualizacji", "Aglomeracja Warszawy"]);
+const CITY_COORDINATES_SHEET_ID = "1TmRHJDv6IMlGwg761JV50M8vS4zXTdWBtjDziAleSQI";
+const ALLOWED_SHEETS = new Set(["Liczby do aktualizacji", "Aglomeracja Warszawy", "panstwamiasta"]);
 
 exports.handler = async (event) => {
   const sheet = event.queryStringParameters?.sheet || "Liczby do aktualizacji";
@@ -7,7 +8,8 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers: { "content-type": "application/json" }, body: JSON.stringify({ error: "Nieznana zakładka arkusza." }) };
   }
 
-  const url = new URL(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq`);
+  const sourceId = sheet === "panstwamiasta" ? CITY_COORDINATES_SHEET_ID : SHEET_ID;
+  const url = new URL(`https://docs.google.com/spreadsheets/d/${sourceId}/gviz/tq`);
   url.searchParams.set("tqx", "out:csv");
   url.searchParams.set("sheet", sheet);
 
