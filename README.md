@@ -1,55 +1,49 @@
 # Ludność miast Polski
 
-Interaktywny atlas danych historycznych o ludności miast. Aplikacja jest zbudowana w Pythonie, Streamlit, Pandas i Plotly.
+Interaktywny atlas historycznych danych demograficznych. Projekt działa jako aplikacja HTML/CSS/JavaScript, z wykresami Plotly.js, mapą Leaflet i funkcją Netlify pośredniczącą w pobieraniu publicznego arkusza Google Sheets.
 
 ## Funkcje
 
 - porównywanie historycznej liczby mieszkańców wybranych miast;
 - gotowe grupy: Trójmiasto, Małe Trójmiasto, GOP, Aglomeracja Łódzka i Aglomeracja Warszawy;
 - opcjonalne uwzględnianie miast zagranicznych oznaczonych w źródle;
-- analiza zmian pozycji miast w rankingu;
+- wykres zmian liczby mieszkańców i analiza pozycji w rankingu;
 - ranking z wyborem najbliższego dostępnego pomiaru i tolerancji lat;
-- eksport danych z porównania do CSV;
-- pamięć podręczna danych przez godzinę oraz ręczne odświeżenie.
+- eksport porównania do CSV;
+- mapa wybranych miast z proporcjonalnymi punktami;
+- ręczne odświeżanie danych.
+
+## Wdrożenie na Netlify
+
+1. W Netlify wybierz **Add new site → Import an existing project**.
+2. Połącz GitHub i wybierz repozytorium `racibo/ludnosc`.
+3. Netlify odczyta konfigurację z `netlify.toml`. Katalog publikacji to `.`, a funkcje znajdują się w `netlify/functions`.
+4. Po wdrożeniu dodaj `ludnosc.racibo.pl` w **Domain management**.
+5. Skonfiguruj rekord DNS zgodnie z wartością wskazaną przez Netlify.
+
+Nie jest potrzebne konto Render, serwer Pythona ani osobny hosting. Każdy commit do głównej gałęzi może automatycznie uruchamiać nowe wdrożenie.
 
 ## Uruchomienie lokalne
 
-Wymagany Python 3.10 lub nowszy.
+Wymagany Node.js 18 lub nowszy oraz Netlify CLI:
 
 ```bash
-python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# macOS / Linux:
-source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
+npm install -g netlify-cli
+netlify dev
 ```
 
-Aplikacja pobiera dane bezpośrednio z publicznego arkusza Google Sheets. Identyfikator arkusza i nazwy zakładek są ustawione w `app.py`. Nie są wymagane klucze API.
+Otwórz adres lokalny podany przez Netlify CLI. Proxy do arkusza działa wtedy tak samo jak na produkcji.
 
-## Wdrożenie na Render
+## Źródło danych
 
-W repozytorium znajduje się `render.yaml` oraz `Dockerfile`, więc konfiguracja usługi jest opisana jako Blueprint.
+Aplikacja pobiera CSV z publicznego arkusza Google Sheets o identyfikatorze zapisanym w `netlify/functions/sheets.js`. Funkcja Netlify dopuszcza wyłącznie dwie używane zakładki: `Liczby do aktualizacji` i `Aglomeracja Warszawy`. Do odczytu nie jest wymagany klucz API.
 
-1. Zaloguj się do [Render](https://render.com/) i połącz konto GitHub.
-2. Wybierz **New → Blueprint** i wskaż repozytorium `racibo/ludnosc`.
-3. Render odczyta `render.yaml` i utworzy usługę `ludnosc`.
-4. Po pierwszym wdrożeniu otwórz ustawienia usługi → **Custom Domains** i dodaj `ludnosc.racibo.pl`.
-5. Render pokaże wymagany rekord DNS. Dodaj dokładnie wskazany rekord w panelu autorytatywnego DNS domeny, a potem poczekaj na weryfikację i certyfikat HTTPS.
+## Interpretacja danych
 
-Blueprint używa bezpłatnego planu Render. Darmowa usługa może usypiać się po okresie bezczynności; pierwsze otwarcie po uśpieniu może więc potrwać dłużej. Jeśli zależy Ci na stałej gotowości, zmień plan na płatny w ustawieniach usługi.
+Oznaczenia przybliżonych lat (`ok.`, `około`, `~`) są zachowywane w etykietach. Daty zapisane jako wieki rzymskie są zamieniane na umowny rok środkowy lub przybliżenie początku, połowy albo końca wieku. Liczby mieszkańców są odczytywane jako liczby całkowite z usunięciem separatorów tysięcy i przypisów.
 
-## Alternatywa: Streamlit Community Cloud
+W rankingu wybierany jest pomiar najbliższy rokowi odniesienia; przy takim samym dystansie preferowany jest nowszy pomiar.
 
-Możesz również wdrożyć aplikację bezpośrednio z GitHuba w Streamlit Community Cloud, wybierając repozytorium `racibo/ludnosc`, gałąź `main` i plik `app.py`. Otrzymasz wtedy adres w domenie `*.streamlit.app`. Ta platforma nie przypisuje bezpośrednio własnej domeny `ludnosc.racibo.pl`.
+## Mapa
 
-## Źródło i interpretacja danych
-
-Dane pochodzą z arkusza Google Sheets. Aplikacja zachowuje oznaczenia przybliżonych dat (`~`) i odróżnia miasta zagraniczne na podstawie znaczników zapisanych przy nazwie. W rankingach, jeśli nie ma pomiaru dokładnie z wybranego roku, można dopuścić pomiar z sąsiednich lat. Najpierw wybierany jest pomiar najbliższy, a przy remisie — nowszy.
-
-Wartości w arkuszu są interpretowane jako całkowita liczba mieszkańców. Przed wdrożeniem produkcyjnym warto zweryfikować nietypowe zapisy liczbowe w arkuszu źródłowym.
-
-## Rozwój
-
-Kolejny etap może dodać mapę miast. Do wiarygodnej mapy potrzebna jest osobna, kontrolowana tabela współrzędnych (lub granic administracyjnych), dopasowana do nazw miast w źródle. Aplikacja nie wykonuje geokodowania wszystkich miast przy każdym uruchomieniu, żeby uniknąć limitów zewnętrznych usług i niestabilnego czasu ładowania.
+Mapa wykorzystuje Leaflet i OpenStreetMap. Współrzędne są przechowywane lokalnie w `app.js`, bez geokodowania podczas otwierania strony. Obecna tabela lokalizacji obejmuje część miast; miasta bez przypisanych współrzędnych są jawnie wymieniane pod mapą. Tabelę można stopniowo uzupełniać.
