@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102b50">
-  <meta name="description" content="Interaktywny atlas historycznej ludności miast Polski. Porównuj miasta, sprawdzaj rankingi i obserwuj zmiany na przestrzeni wieków.">
+  <meta name="theme-color" content="#0b1420">
+  <meta name="description" content="Interaktywny atlas historycznej ludności miast Polski. Twórz wykresy, sprawdzaj rankingi i obserwuj zmiany na przestrzeni wieków.">
   <title>Ludność miast Polski — atlas demograficzny</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,7 +90,7 @@
 
         <nav class="tabs" aria-label="Sekcje analizy">
           <button class="tab active" data-tab="overview">Przegląd</button>
-          <button class="tab" data-tab="compare">Porównanie miast</button>
+          <button class="tab" data-tab="compare">Wykres</button>
           <button class="tab" data-tab="movement">Zmiana pozycji</button>
           <button class="tab" data-tab="ranking">Ranking</button>
           <button class="tab" data-tab="map">Mapa</button>
@@ -114,7 +114,7 @@
         </section>
 
         <section id="panel-compare" class="tab-panel">
-          <div class="section-head"><div><div class="eyebrow dark">ANALIZA W CZASIE</div><h2>Porównanie miast</h2><p>Prześledź historyczne zmiany liczby mieszkańców. Daty przybliżone oznaczono znakiem ~.</p></div></div>
+          <div class="section-head"><div><div class="eyebrow dark">ANALIZA W CZASIE</div><h2>Wykres</h2><p>Prześledź historyczne zmiany liczby mieszkańców. Daty przybliżone oznaczono znakiem ~.</p></div></div>
           <article class="panel-card">
             <div class="filter-row"><div class="year-picker"><label for="compareFrom">Od roku</label><select id="compareFrom" class="control compact"></select></div><div class="year-picker"><label for="compareTo">Do roku</label><select id="compareTo" class="control compact"></select></div><span class="filter-hint" id="compareSelectionHint">Wybierz miasta z listy po lewej</span></div>
             <div id="compareChart" class="chart chart-tall"></div>
