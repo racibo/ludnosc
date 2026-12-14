@@ -9,7 +9,7 @@ on:
 jobs:
   python-syntax:
     runs-on: ubuntu-latest
-n    steps:
+    steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
