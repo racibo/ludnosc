@@ -76,3 +76,40 @@ body{background:#0b1420;color:#e0e9f2}
 .leaflet-control-attribution{background:#101d2cdd!important;color:#a4b6c7!important}
 .leaflet-control-attribution a{color:#8ccbd2!important}
 @media(max-width:850px){.sidebar{background:#101d2c;border-bottom-color:#293b4f}}
+
+
+/* Wspólna stopka projektów racibo.pl */
+.project-footer{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-top:32px;
+  padding:16px 8px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:11px;
+  text-align:center;
+}
+.project-footer a{
+  color:var(--accent);
+  text-decoration:none;
+}
+.project-footer a:hover{text-decoration:underline}
+.project-footer .footer-separator{color:var(--muted);opacity:.7}
+.project-footer .support-link{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 11px;
+  border-radius:6px;
+  background:#218c55;
+  color:#fff;
+  font-weight:700;
+  text-decoration:none;
+}
+.project-footer .support-link:hover{background:#197545;text-decoration:none}
+@media(max-width:600px){
+  .project-footer{gap:8px 11px;padding:14px 4px;font-size:10px}
+  .project-footer .footer-separator{display:none}
+}
