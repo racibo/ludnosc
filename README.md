@@ -1,6 +1,6 @@
 # Ludność miast Polski
 
-Interaktywny atlas historycznych danych demograficznych. Projekt działa jako aplikacja HTML/CSS/JavaScript, z wykresami Plotly.js, mapą Leaflet i funkcją Netlify pośredniczącą w pobieraniu publicznego arkusza Google Sheets.
+Interaktywny atlas historycznych danych demograficznych. Projekt działa jako aplikacja HTML/CSS/JavaScript, z wykresami Plotly.js, mapą Leaflet i funkcją Netlify pośredniczącą w pobieraniu danych z Google Sheets.
 
 ## Funkcje
 
@@ -32,11 +32,15 @@ npm install -g netlify-cli
 netlify dev
 ```
 
-Otwórz adres lokalny podany przez Netlify CLI. Proxy do arkusza działa wtedy tak samo jak na produkcji.
+Otwórz adres lokalny podany przez Netlify CLI. Proxy do arkusza działa wtedy tak samo jak na produkcji, o ile zmienne środowiskowe są skonfigurowane lokalnie.
 
 ## Źródło danych
 
-Aplikacja pobiera CSV z publicznego arkusza Google Sheets o identyfikatorze zapisanym w `netlify/functions/sheets.js`. Funkcja Netlify dopuszcza wyłącznie dwie używane zakładki: `Liczby do aktualizacji` i `Aglomeracja Warszawy`. Do odczytu nie jest wymagany klucz API.
+Aplikacja pobiera dane przez `/.netlify/functions/sheets`. Funkcja dopuszcza wyłącznie trzy zakładki: `Liczby do aktualizacji`, `Aglomeracja Warszawy` i `panstwamiasta`.
+
+W konfiguracji prywatnego źródła funkcja pobiera CSV z Google Apps Script działającego z uprawnieniami właściciela arkuszy. Adres web app i token są przechowywane jako zmienne środowiskowe Netlify (`GOOGLE_SHEETS_PROXY_URL`, `GOOGLE_SHEETS_PROXY_TOKEN`), a nie w kodzie frontendu. Instrukcja konfiguracji znajduje się w [docs/PRIVATE-SHEETS-SETUP.md](docs/PRIVATE-SHEETS-SETUP.md).
+
+Uwaga: funkcja Netlify nadal udostępnia atlasowi dane potrzebne do działania. To rozwiązanie ukrywa bezpośredni dostęp do oryginalnych arkuszy, ale nie uniemożliwia technicznie pobrania danych z publicznej aplikacji.
 
 ## Interpretacja danych
 
